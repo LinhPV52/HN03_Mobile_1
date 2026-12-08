@@ -174,7 +174,7 @@ body.dt.ngang #tren{left:calc(min(370px,46vw) + 8px)} body.dt.ngang.anNgan #tren
 <div class="bang" id="dk"><h1 class="mt">Bản đồ 3D thử — <span id="tenLo2"></span></h1>
 <div class="dong" id="hangTep" style="display:none"><button id="nutMoTep" class="chon"><svg class="ic" aria-hidden="true"><use href="#i-thumuc"></use></svg> Mở tệp dữ liệu</button><button id="nutBoTep" style="display:none">Đóng tệp dữ liệu</button><input type="file" id="chonTep" accept=".json,application/json" style="display:none"></div><div class="phu" id="ttTep"></div><div class="phu" id="ttNgoaiTuyen"></div>
 <div class="dong" id="hangLo">Lộ: <select id="chonLo" style="font:inherit;max-width:240px"></select> <span class="phu" id="soLo"></span><button id="nutLop"><svg class="ic" aria-hidden="true"><use href="#i-lop"></use></svg> Lớp lộ</button></div>
-<div class="phu"><span id="ttLo"></span> · ứng dụng ht018 · mô hình 3D 0.38.0 · thư viện 0.39.0 (kích thước gần đúng). <span id="ghiChu">Chưa có dữ liệu — bấm “Mở tệp dữ liệu”. Tệp chỉ lưu trong máy này, không gửi đi đâu.</span></div>
+<div class="phu"><span id="ttLo"></span> · ứng dụng ht019 · mô hình 3D 0.38.0 · thư viện 0.39.0 (kích thước gần đúng). <span id="ghiChu">Chưa có dữ liệu — bấm “Mở tệp dữ liệu”. Tệp chỉ lưu trong máy này, không gửi đi đâu.</span></div>
 <div class="dong"><button id="nutDsPhieu"><svg class="ic" aria-hidden="true"><use href="#i-danhsach"></use></svg> Mục hiện trường <span id="soMuc"></span></button><button id="nutKT"><svg class="ic" aria-hidden="true"><use href="#i-lich"></use></svg> Kiểm tra gần tôi</button><button id="nutRTK"><svg class="ic" aria-hidden="true"><use href="#i-anten"></use></svg> Nạp điểm đo RTK</button><input type="file" id="chonRTK" accept=".csv,.txt,text/csv,text/plain" style="display:none"></div><div class="dong"><label for="oNguoi">Người ghi:</label> <input id="oNguoi" placeholder="Họ tên" autocomplete="name"></div>
 <div class="dong"><label><input type="checkbox" id="hienTen" checked> Hiện tên cột / trạm</label></div><div class="dong">Biển: <span id="nutLocBien"></span></div>
 <div class="dong">Nền: <span id="nutNen"></span></div><div class="phu" id="ttNen"></div>
@@ -901,7 +901,9 @@ function apBoCuc(){ MOBI = laDienThoai(); GM = giaoDien==='moi'; RONG = GM && (!
   NEN = toi ? [0.07,0.10,0.13] : [0.86,0.90,0.94];
   $('hd').textContent = MOBI ? 'Một ngón: kéo bản đồ · Hai ngón: chụm / mở để phóng, xoay để quay, cùng vuốt lên / xuống để nghiêng · Chạm: chọn · Chạm đúp: bay tới' : 'Kéo trái: xoay · Kéo phải / Shift + kéo: dời · Lăn: phóng to / thu nhỏ · Nháy đúp: bay tới chỗ đó · Phím mũi tên / F: bay kiểu drone';
   const th = $('nganThan');
-  if(MOBI || GM){ if(GM) $('tren').insertBefore($('tim'), $('nutTim')); else th.appendChild($('tim')); th.appendChild($('tt')); th.appendChild($('lopLo')); th.appendChild($('dk')); th.appendChild($('hd')); if(GM) th.appendChild($('dsPhieu')); else document.body.appendChild($('dsPhieu')); [...document.querySelectorAll('.mt')].forEach(x=>x.style.display = 'none'); datThe(theNgan); datNgan(nganMuc); }
+  /* ht019 (anh 17h44 Android: o tim bung ra roi bien mat): chi doi cho khi chua dung cha — doi cho mot phan tu dang chua o nhap co tieu diem lam mat tieu diem -> ban phim dong */
+  const vao = (cha, con, truoc)=>{ if(con.parentNode!==cha || (truoc && con.nextSibling!==truoc)) cha.insertBefore(con, truoc || null); };
+  if(MOBI || GM){ if(GM) vao($('tren'), $('tim'), $('nutTim')); else vao(th, $('tim')); vao(th, $('tt')); vao(th, $('lopLo')); vao(th, $('dk')); vao(th, $('hd')); if(GM) vao(th, $('dsPhieu')); else vao(document.body, $('dsPhieu')); [...document.querySelectorAll('.mt')].forEach(x=>x.style.display = 'none'); datThe(theNgan); datNgan(nganMuc); }
   else { document.body.appendChild($('dsPhieu')); ['dk', 'tim', 'tt', 'hd', 'lopLo'].forEach(id=>{ document.body.appendChild($(id)); $(id).style.display = ''; }); $('lopLo').classList.toggle('mo', nho.doc('lop_mo', '0')==='1' && SO_LO > 1); [...document.querySelectorAll('.mt')].forEach(x=>x.style.display = ''); $('noi').style.bottom = ''; $('bq').style.bottom = ''; }
   document.body.appendChild($('bao')); hienTT(); capNhatNen(); hen(); }
 function nhomNut(id, ds, gt, dat){ const el = $(id); el.innerHTML = ''; ds.forEach(([k, ten])=>{ const b = document.createElement('button'); b.textContent = ten; if(k===gt()) b.className = 'chon';
@@ -1828,7 +1830,9 @@ function gmNguoi(){ const t = (nguoiGhi() || '').trim().split(' ').filter(Boolea
 $('nutNguoi').onclick = ()=>{ datThe('dk'); datNgan('day'); setTimeout(()=>{ $('oNguoi').scrollIntoView({block: 'center'}); $('oNguoi').focus(); }, 260); };
 $('oNguoi').addEventListener('change', gmNguoi); gmNguoi(); gmChip();
 document.addEventListener('gesturestart', e=>e.preventDefault());   // Safari iPhone: chan phong ca trang
-addEventListener('resize', ()=>{ const m = MOBI; apBoCuc(); if(m===MOBI) hen(); });
+let rongCu = innerWidth;   /* ht019: ban phim ao Android lam cua so thap lai (resize) -> chi ve lai, khong dung lai bo cuc khi dang go chu va be ngang khong doi */
+addEventListener('resize', ()=>{ const a = document.activeElement, go = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
+  if(go && innerWidth===rongCu){ caoKq(); hen(); return; } rongCu = innerWidth; const m = MOBI; apBoCuc(); if(m===MOBI) hen(); });
 // mo khi mat mang (0.30.0): chi trang ung dung (lo vi du) tren https / localhost; can tep sw_hien_truong.js cung thu muc
 if(VO && 'serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
   navigator.serviceWorker.register('sw_hien_truong.js').then(()=>navigator.serviceWorker.ready).then(()=>{ $('ttNgoaiTuyen').textContent = '✔ Đã lưu trang trong máy — mất mạng vẫn mở được; ảnh nền chỉ có ở chỗ đã xem.'; })
