@@ -174,7 +174,7 @@ body.dt.ngang #tren{left:calc(min(370px,46vw) + 8px)} body.dt.ngang.anNgan #tren
 <div class="bang" id="dk"><h1 class="mt">Bản đồ 3D thử — <span id="tenLo2"></span></h1>
 <div class="dong" id="hangTep" style="display:none"><button id="nutMoTep" class="chon"><svg class="ic" aria-hidden="true"><use href="#i-thumuc"></use></svg> Mở tệp dữ liệu</button><button id="nutBoTep" style="display:none">Đóng tệp dữ liệu</button><input type="file" id="chonTep" accept=".json,application/json" style="display:none"></div><div class="phu" id="ttTep"></div><div class="phu" id="ttNgoaiTuyen"></div>
 <div class="dong" id="hangLo">Lộ: <select id="chonLo" style="font:inherit;max-width:240px"></select> <span class="phu" id="soLo"></span><button id="nutLop"><svg class="ic" aria-hidden="true"><use href="#i-lop"></use></svg> Lớp lộ</button></div>
-<div class="phu"><span id="ttLo"></span> · ứng dụng ht017 · mô hình 3D 0.38.0 · thư viện 0.39.0 (kích thước gần đúng). <span id="ghiChu">Chưa có dữ liệu — bấm “Mở tệp dữ liệu”. Tệp chỉ lưu trong máy này, không gửi đi đâu.</span></div>
+<div class="phu"><span id="ttLo"></span> · ứng dụng ht018 · mô hình 3D 0.38.0 · thư viện 0.39.0 (kích thước gần đúng). <span id="ghiChu">Chưa có dữ liệu — bấm “Mở tệp dữ liệu”. Tệp chỉ lưu trong máy này, không gửi đi đâu.</span></div>
 <div class="dong"><button id="nutDsPhieu"><svg class="ic" aria-hidden="true"><use href="#i-danhsach"></use></svg> Mục hiện trường <span id="soMuc"></span></button><button id="nutKT"><svg class="ic" aria-hidden="true"><use href="#i-lich"></use></svg> Kiểm tra gần tôi</button><button id="nutRTK"><svg class="ic" aria-hidden="true"><use href="#i-anten"></use></svg> Nạp điểm đo RTK</button><input type="file" id="chonRTK" accept=".csv,.txt,text/csv,text/plain" style="display:none"></div><div class="dong"><label for="oNguoi">Người ghi:</label> <input id="oNguoi" placeholder="Họ tên" autocomplete="name"></div>
 <div class="dong"><label><input type="checkbox" id="hienTen" checked> Hiện tên cột / trạm</label></div><div class="dong">Biển: <span id="nutLocBien"></span></div>
 <div class="dong">Nền: <span id="nutNen"></span></div><div class="phu" id="ttNen"></div>
@@ -601,9 +601,16 @@ function oCanVe(){ if(nen==='khong') return []; const ds = [], xa = CAM.kc*Math.
     for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++) ds.push([z, x, y]); return true; };
   const R0 = Math.max(ext[2]-ext[0], ext[3]-ext[1])/2 + 3000, tam = [(ext[0]+ext[2])/2, (ext[1]+ext[3])/2];
   for(let zz=14; zz>=10; zz--) if(lop(zz, R0, 40, tam)) break;   // lop tho phu ca lo
-  let z = 13; for(let zz=18; zz>=11; zz--){ if(lop(zz, Math.min(6000, xa*1.6), MOBI ? 40 : 64, CAM.t)){ z = zz; break; } }
-  if(CAM.kc<900) for(let zz=Math.min(NGUON[nen].zMax, z+3); zz>z; zz--){ if(lop(zz, Math.max(150, CAM.kc*0.9), MOBI ? 30 : 48, CAM.t)) break; }
+  const dem = (z, R, t)=>{ const [la1] = veLatLng(0, t[1]-R), [la2] = veLatLng(0, t[1]+R), [, lo1] = veLatLng(t[0]-R, 0), [, lo3] = veLatLng(t[0]+R, 0); return (xLon(lo3, z) - xLon(lo1, z) + 1)*(yLat(la1, z) - yLat(la2, z) + 1); };
+  /* ht018: chon muc o co tre — muc dang dung con <= 1,5 lan gioi han va muc min hon chua vua -> giu, tranh nhay qua lai 2 muc khi keo o ranh gioi */
+  const chonMuc = (zDau, zCuoi, R, td, khoa)=>{ const cu = CHON_O[khoa]; let z = -1;
+    if(cu!=null && cu<=zDau && cu>=zCuoi && dem(cu, R, CAM.t) <= td*1.5 && (cu===zDau || dem(cu+1, R, CAM.t) > td)) z = cu;
+    else for(let zz=zDau; zz>=zCuoi; zz--) if(dem(zz, R, CAM.t) <= td){ z = zz; break; }
+    CHON_O[khoa] = z; if(z>=0) lop(z, R, Infinity, CAM.t); return z; };
+  let z = chonMuc(18, 11, Math.min(6000, xa*1.6), MOBI ? 40 : 64, 'vua'); if(z<0) z = 13;
+  if(CAM.kc<900 && Math.min(NGUON[nen].zMax, z+3) > z) chonMuc(Math.min(NGUON[nen].zMax, z+3), z+1, Math.max(150, CAM.kc*0.9), MOBI ? 30 : 48, 'min'); else CHON_O.min = null;
   return ds; }
+const CHON_O = {vua: null, min: null};
 function mat(){ const p = CAM.pitch*Math.PI/180, y = CAM.yaw*Math.PI/180; return cong(CAM.t, nhanS([Math.cos(p)*Math.sin(y), -Math.cos(p)*Math.cos(y), Math.sin(p)], CAM.kc)); }
 let VP = null, chon = -1, henCho = false, MOBI = false, LECH = 0, GM = false, RONG = false, LX = 0, thuocK = '';   /* LECH (ht003): doi tam nhin len giua phan ban do con ho (tren bang duoi), don vi NDC */
 function lechNhin(){ if(!MOBI || AR.bat || BAY.bat || document.body.classList.contains('ngang') || nganMuc==='day') return 0; const H = cv.clientHeight; if(!H) return 0;
@@ -646,9 +653,15 @@ function ve(){ const dpr = dprVe(), w = Math.round(cv.clientWidth*dpr), h = Math
   if(LECH){ VP[1] += LECH*VP[3]; VP[5] += LECH*VP[7]; VP[9] += LECH*VP[11]; VP[13] += LECH*VP[15]; }
   if(LX){ VP[0] += LX*VP[3]; VP[4] += LX*VP[7]; VP[8] += LX*VP[11]; VP[12] += LX*VP[15]; }
   const ds = AR.bat ? [] : oCanVe(); let daVe = AR.bat ? 1 : 0; gl.useProgram(P2); gl.uniformMatrix4fv(U2.VP, false, VP); gl.uniform3fv(U2.Nen, NEN); const SM = Math.max(1500, CAM.kc*1.6); gl.uniform1f(U2.Sm, SM); gl.uniform1i(U2.A, 0); gl.bindVertexArray(vaoNen); gl.bindBuffer(gl.ARRAY_BUFFER, bufNen);
-  ds.sort((a, b)=>a[0]-b[0]).forEach(([z, x, y])=>{ const a = layAnh(z, x, y); if(!a.ok) return; const [p0x, p0y] = cucBo(latY(y, z), lonX(x, z)), [p1x, p1y] = cucBo(latY(y+1, z), lonX(x+1, z)), zz = -0.06 + z*0.002;
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([p0x,p0y,zz,0,0, p1x,p0y,zz,1,0, p1x,p1y,zz,1,1, p0x,p0y,zz,0,0, p1x,p1y,zz,1,1, p0x,p1y,zz,0,1]));
+  /* ht018 (anh 17h09 iPhone: nen nhay tung o nho): (1) cac lop o (tho / vua / min) truoc ve cung mat dat lech nhau 0,002 m -> nhin xa trong 3D bo dem do sau khong phan biet duoc -> o tranh nhau nhap nhay; nay ve nen KHONG kiem do sau, tho truoc min sau (o min de len). (2) o chua tai xong -> ve phan tuong ung cua o cha gan nhat da tai (nhu Google Maps) thay vi bo trong. */
+  gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+  ds.sort((a, b)=>a[0]-b[0]).forEach(([z, x, y])=>{ let a = layAnh(z, x, y), u0 = 0, v0 = 0, u1 = 1, v1 = 1;
+    if(!a.ok){ a = null; let k = 1; for(; k<=6 && z-k>=0; k++){ const b = ANH.get(nen + '/' + (z-k) + '/' + (x>>k) + '/' + (y>>k)); if(b && b.ok){ a = b; break; } } if(!a) return;
+      const n = 1<<k, fx = x - ((x>>k)<<k), fy = y - ((y>>k)<<k); u0 = fx/n; u1 = (fx+1)/n; v0 = fy/n; v1 = (fy+1)/n; }
+    const [p0x, p0y] = cucBo(latY(y, z), lonX(x, z)), [p1x, p1y] = cucBo(latY(y+1, z), lonX(x+1, z)), zz = -0.06 + z*0.002;
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([p0x,p0y,zz,u0,v0, p1x,p0y,zz,u1,v0, p1x,p1y,zz,u1,v1, p0x,p0y,zz,u0,v0, p1x,p1y,zz,u1,v1, p0x,p1y,zz,u0,v1]));
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.drawArrays(gl.TRIANGLES, 0, 6); daVe++; });
+  gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
   gl.useProgram(P1); gl.uniformMatrix4fv(U1.VP, false, VP); gl.uniform3fv(U1.Nen, NEN); gl.uniform1f(U1.Sm, SM);
   if(!daVe){ gl.uniform1f(U1.S, 0); gl.bindVertexArray(LUOI.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 1); gl.bindVertexArray(LUOI2.vao); gl.drawArraysInstanced(gl.LINES, 0, LUOI2.n, 1); }
   const m = !AR.bat && CAM.kc>700 ? 'xa' : 'gan', mh = !HAI_D || AR.bat;   // 2D: khong ve mo hinh / day 3D — ky hieu + tuyen ve o lop SVG (ve2D)
