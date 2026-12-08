@@ -19,7 +19,7 @@ button{font:inherit;color:var(--chu);padding:4px 9px;border:1px solid var(--nutV
 .noi{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:4} body:not(.dt) .noi{top:auto;bottom:52px;transform:none}
 .noi button{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;font-size:19px;padding:0;background:var(--bang);border:1px solid var(--vien);box-shadow:0 1px 4px rgba(0,0,0,.18)} .noi button.chon{background:var(--chon);color:var(--chonChu)} #nutGps .gHuong{display:none} #nutGps.huong .gHuong{display:inline} #nutGps.huong .gToi{display:none} #nutGps:not(.bat):not(.chon) .loi{display:none} #nutGps.bat{color:#1A73E8}
 #nhan{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#nhan .bien{position:absolute;left:0;top:0;will-change:transform;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;white-space:nowrap}
+#nhan .bien{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;white-space:nowrap}
 #nhan .the{position:relative;background:#fff;border:0;border-radius:9px;box-shadow:0 1px 4px rgba(0,0,0,.32),0 0 0 1px rgba(16,24,40,.14);padding:3px 9px 4px;text-align:center;line-height:1.15;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1F1F1F;min-width:30px;max-width:128px}
 #nhan .the b{display:block;font-size:13px;font-weight:700;line-height:1.12;letter-spacing:0;white-space:normal}
 #nhan .the i{display:flex;align-items:center;justify-content:center;gap:4px;font-style:normal;font-size:10px;font-weight:500;line-height:1.2;color:#5E6470;white-space:normal;margin-top:1px} #nhan .the i s{flex:none;width:7px;height:7px;border-radius:2px;box-shadow:0 0 0 .6px rgba(0,0,0,.45)}
@@ -174,7 +174,7 @@ body.dt.ngang #tren{left:calc(min(370px,46vw) + 8px)} body.dt.ngang.anNgan #tren
 <div class="bang" id="dk"><h1 class="mt">Bản đồ 3D thử — <span id="tenLo2"></span></h1>
 <div class="dong" id="hangTep" style="display:none"><button id="nutMoTep" class="chon"><svg class="ic" aria-hidden="true"><use href="#i-thumuc"></use></svg> Mở tệp dữ liệu</button><button id="nutBoTep" style="display:none">Đóng tệp dữ liệu</button><input type="file" id="chonTep" accept=".json,application/json" style="display:none"></div><div class="phu" id="ttTep"></div><div class="phu" id="ttNgoaiTuyen"></div>
 <div class="dong" id="hangLo">Lộ: <select id="chonLo" style="font:inherit;max-width:240px"></select> <span class="phu" id="soLo"></span><button id="nutLop"><svg class="ic" aria-hidden="true"><use href="#i-lop"></use></svg> Lớp lộ</button></div>
-<div class="phu"><span id="ttLo"></span> · ứng dụng ht016 · mô hình 3D 0.38.0 · thư viện 0.39.0 (kích thước gần đúng). <span id="ghiChu">Chưa có dữ liệu — bấm “Mở tệp dữ liệu”. Tệp chỉ lưu trong máy này, không gửi đi đâu.</span></div>
+<div class="phu"><span id="ttLo"></span> · ứng dụng ht017 · mô hình 3D 0.38.0 · thư viện 0.39.0 (kích thước gần đúng). <span id="ghiChu">Chưa có dữ liệu — bấm “Mở tệp dữ liệu”. Tệp chỉ lưu trong máy này, không gửi đi đâu.</span></div>
 <div class="dong"><button id="nutDsPhieu"><svg class="ic" aria-hidden="true"><use href="#i-danhsach"></use></svg> Mục hiện trường <span id="soMuc"></span></button><button id="nutKT"><svg class="ic" aria-hidden="true"><use href="#i-lich"></use></svg> Kiểm tra gần tôi</button><button id="nutRTK"><svg class="ic" aria-hidden="true"><use href="#i-anten"></use></svg> Nạp điểm đo RTK</button><input type="file" id="chonRTK" accept=".csv,.txt,text/csv,text/plain" style="display:none"></div><div class="dong"><label for="oNguoi">Người ghi:</label> <input id="oNguoi" placeholder="Họ tên" autocomplete="name"></div>
 <div class="dong"><label><input type="checkbox" id="hienTen" checked> Hiện tên cột / trạm</label></div><div class="dong">Biển: <span id="nutLocBien"></span></div>
 <div class="dong">Nền: <span id="nutNen"></span></div><div class="phu" id="ttNen"></div>
@@ -440,7 +440,7 @@ function gopLo(){ const vt = [], kn = [], off = [], tk = {};
   const n = HIEN.size, mot = n===1 ? DL.ds[[...HIEN][0]] : null;
   return {lo: !SO_LO ? 'Chưa có dữ liệu' : n===SO_LO ? (SO_LO > 1 ? 'Tất cả lộ' : DL.ds[0].lo) : mot ? mot.lo : n ? n + ' / ' + SO_LO + ' lộ đang bật' : 'Chưa bật lộ nào', tat: true, vt, kn, off, thongKe: tk, mauLo: mot ? mot.mauLo : [90, 90, 90]}; }
 let LO = DL.ds[0] || {lo: 'Chưa có dữ liệu', vt: [], kn: [], off: [], thongKe: {}, mauLo: [90, 90, 90]};
-const cv = $('c'), gl = cv.getContext('webgl2', {antialias:true, alpha:true, preserveDrawingBuffer:false, powerPreference:'high-performance'});
+const cv = $('c'), gl = cv.getContext('webgl2', {antialias:true, alpha:true, preserveDrawingBuffer:true});
 if(!gl){ document.body.innerHTML = '<p style="padding:20px">Trình duyệt không hỗ trợ WebGL2</p>'; return; }
 const nho = {doc(k, md){ try{ const v = localStorage.getItem('bd3d_' + k); return v==null ? md : v; } catch(e){ return md; } }, ghi(k, v){ try{ localStorage.setItem('bd3d_' + k, v); } catch(e){} }};
 let KX = 111320*Math.cos(DL.lat0*Math.PI/180);
@@ -696,7 +696,7 @@ function ve2D(){ const el = $('lop2D'); if(!el) return; if(!HAI_D || AR.bat || !
   const khoa = [chon, toi, xa, raXa, W, H, LO.vt.length, LO.kn.length].join('|'), bien = Math.round(Math.max(W, H)*0.25);
   if(L2 && lop2DK && !L2.ep && L2.khoa===khoa && L2.vt===LO.vt && sc > 0){ const k = sc/L2.s, tx = o0[0] - k*L2.x, ty = o0[1] - k*L2.y, tinh = Math.abs(k - 1) < 1e-3;
     const trongBien = -tx/k >= -bien && (W - tx)/k <= W + bien && -ty/k >= -bien && (H - ty)/k <= H + bien;
-    if(trongBien && k > 0.7 && k < 1.4 && (tinh || performance.now() - L2.t < 250)){ const tf = tinh ? 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px)' : 'matrix(' + k.toFixed(5) + ',0,0,' + k.toFixed(5) + ',' + tx.toFixed(1) + ',' + ty.toFixed(1) + ')';
+    if(trongBien && tinh){   /* ht017: chi keo dung transform; zoom dung lai ngay (ht016 co gian tam roi dung lai moi 250 ms -> ky hieu / net to nho nhap nhay) */ const tf = tinh ? 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px)' : 'matrix(' + k.toFixed(5) + ',0,0,' + k.toFixed(5) + ',' + tx.toFixed(1) + ',' + ty.toFixed(1) + ')';
       if(el.style.transform!==tf) el.style.transform = tf; clearTimeout(L2.cho); if(!tinh) L2.cho = setTimeout(()=>{ if(L2){ L2.ep = true; hen(); } }, 160); return; } }
   if(L2) clearTimeout(L2.cho);
   const P = LO.vt.map(v=>chieuMo([v.x, v.y, 0])), NHOM_D = new Map();
@@ -1383,7 +1383,7 @@ $('arZoom').oninput = e=>{ const z = +e.target.value, cu0 = AR.zoom || 1; AR.zoo
   AR.fov = +(2*Math.atan(Math.tan(AR.fov*DO/2)*cu0/z)/DO).toFixed(1); $('arFov').value = AR.fov; $('arFovSo').textContent = AR.fov + '°';
   if(AR.track) AR.track.applyConstraints({advanced:[{zoom: z}]}).catch(()=>{}); arVe(); };
 function dataAnh(c){ return c.toDataURL('image/jpeg', 0.85); }
-$('arChup').onclick = ()=>{ if(!AR.bat) return; arCapNhat(); ve();   /* ht016: bo dem khong giu (preserveDrawingBuffer:false) -> chup ngay sau ve() trong cung luot */
+$('arChup').onclick = ()=>{ if(!AR.bat) return; arCapNhat(); ve();   /* ht017: giu bo dem lai (ht016 bo giu -> anh 16h32 nen ban do nhay tren Android); van chup ngay sau ve() */
   const W = cv.width, H = cv.height, dpr = W/Math.max(1, cv.clientWidth), vw = video.videoWidth || W, vh = video.videoHeight || H;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), s = Math.max(W/vw, H/vh);
   try{ g.drawImage(video, (W - vw*s)/2, (H - vh*s)/2, vw*s, vh*s); }catch(e){} g.globalAlpha = AR.mo; g.drawImage(cv, 0, 0, W, H); g.globalAlpha = 1;
