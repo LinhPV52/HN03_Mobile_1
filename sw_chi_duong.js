@@ -1,4 +1,4 @@
-// sw_chi_duong.js — sinh tu sw_hien_truong.js (ung dung hien truong) boi tao_chi_duong.js cd001: chi doi ten bo nho hn03-ht- -> hn03-cd- de 2 trang cung trang GitHub khong xoa bo nho cua nhau.
+// sw_chi_duong.js — sinh tu sw_hien_truong.js (ung dung hien truong) boi tao_chi_duong.js cd002: chi doi ten bo nho hn03-ht- -> hn03-cd- de 2 trang cung trang GitHub khong xoa bo nho cua nhau.
 // sw_hien_truong.js — service worker cua ung dung hien truong HN03Grid (thu vien, ban 0.30.0; anh 03/12 20h46 + 20h51).
 // Dat CUNG THU MUC voi trang ung dung tren may chu https. Viec lam:
 //  1) Trang (cung nguon): mang truoc — co mang thi lay ban moi nhat va luu lai; mat mang / mang cham > 4 giay thi mo ban da luu.
